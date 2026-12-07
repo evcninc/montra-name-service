@@ -28,7 +28,7 @@ dan menyimpan records (alamat wallet, avatar, X, website, dsb).
 > testnet tidak bisa di-claim; EL memilih langsung mainnet).
 > **Harga resmi mainnet v1: 0,001 HYPE/tahun, flat. Harga v2
 > (setelah handover): bertingkat — 3 huruf 0,16 HYPE/tahun, 4 huruf
-> 0,08 HYPE/tahun, 5+ huruf 0,001 HYPE/tahun. Penerima fee: wallet
+> 0,08 HYPE/tahun, 5+ huruf 0,01 HYPE/tahun. Penerima fee: wallet
 > deployer** (`withdraw()` di Registrar). **Tanpa audit eksternal**
 > (hanya tes lokal — EL sudah diingatkan soal ini sebelum memilih
 > mainnet).
@@ -55,14 +55,14 @@ token NFT lama di-burn saat registrasi ulang).
 |---|---|---|
 | 3 huruf | 0,16 HYPE | ~$10 (paling mahal, sesuai permintaan EL) |
 | 4 huruf | 0,08 HYPE | ~$5 |
-| 5+ huruf | 0,001 HYPE | ~$0,06 |
+| 5+ huruf | 0,01 HYPE | ~$0,60 |
 
 Harga adalah angka HYPE TETAP tanpa oracle — nilai USD-nya ikut
 naik-turun harga HYPE. `rentPrice(label, duration)` memakai panjang
 label: `priceForLength(len) * duration / 365 days`. Tiap tier bisa
 diubah owner via `setTierPrice(length, newPrice)` (3 → price3,
 4 → price4, 5+ → price5plus). `pricePerYear()` tetap ada dan
-mengembalikan harga 5+ huruf (0,001 ether) demi kompatibilitas baca
+mengembalikan harga 5+ huruf (0,01 ether) demi kompatibilitas baca
 website lama; setter flat v1 `setPricePerYear` TIDAK ada di v2.
 
 ### v1 — FLAT (harga live saat ini, sebelum handover)
@@ -219,7 +219,10 @@ Catat tx hash tiap langkah di sini setelah dijalankan.
 6. **TLD final**: `.montra` (diputuskan EL 8 Des 00:27 WIB — bukan `.mns`).
 7. **Harga bertingkat v2 (diputuskan EL 8 Des 2026 01:23 WIB):** 3 huruf
    0,16 HYPE/tahun (paling mahal ~$10), 4 huruf 0,08 HYPE/tahun,
-   5+ huruf 0,001 HYPE/tahun. Angka HYPE tetap, tanpa oracle.
+   5+ huruf 0,01 HYPE/tahun (diubah EL 8 Des 2026 01:47 WIB dari 0,001 —
+   "terlalu murah" — via `setTierPrice(5, 0.01 ether)`, tx
+   `0xc8c4b2e6f7fe32fcddcfa02f04fc99b6b2443b0538c05b218f46cd8d73813dca`,
+   blok 19467321). Angka HYPE tetap, tanpa oracle.
    Berlaku setelah handover `.montra` ke Registrar v2; v1 tetap flat
    0,001 HYPE/tahun sampai saat itu.
 
