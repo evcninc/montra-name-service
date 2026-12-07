@@ -15,15 +15,15 @@ dan menyimpan records (alamat wallet, avatar, X, website, dsb).
 > `0xf424869571fC6f5C43248DD26df65ECb13A4518A`. Harga, owner node
 > `.montra`, owner Registrar, dan resolver sudah dicek on-chain dan cocok.
 >
-> **STATUS v2 8 Des 2026 ~01:27 WIB: REGISTRAR v2 DIBANGUN, BELUM DEPLOY.**
-> EL memutuskan harga bertingkat ala ENS (3 huruf paling mahal $10).
-> `src/MNSRegistrarV2.sol` + test baru 27/27 lolos (total suite 74/74),
-> script `script/DeployRegistrarV2.s.sol` + panduan `V2_DEPLOY_GUIDE.md`
-> siap. Simulasi fork mainnet bersih (deploy + handover 2.701.059 gas
-> ≈ 0,0014 HYPE di 0,5 gwei — muat di saldo deployer 0,00774 HYPE).
-> Alamat v2 prediksi (deployer nonce 5):
-> `0x4B3FE86Eb05a20DB93760bc7041ccadF001F49Bb`.
-> **v1 tetap live sampai handover** — website masih menunjuk v1.
+> **STATUS v2 8 Des 2026 ~01:36 WIB: REGISTRAR v2 LIVE DI MAINNET.**
+> Deploy + handover dieksekusi EL sendiri dari wallet deployer
+> `0xdE1826d5B9C2b35Cd16e9BCD7ad1606316B97d32` (2 tx sukses, blok
+> 19460702 + 19460708, total gas 2.660.982, biaya 0,0013332 HYPE).
+> Registrar v2 `0x4B3FE86Eb05a20DB93760bc7041ccadF001F49Bb`
+> (lihat `deployments/mainnet-v2.json`); owner node `.montra` kini v2,
+> rentPrice terverifikasi on-chain: abc 0,16 / abcd 0,08 / abcde 0,001
+> HYPE per tahun. **v1 kini tidak aktif** (tetap di chain, tidak
+> memegang node apa pun). Website di-repoint ke v2 setelah verifikasi.
 > **Testnet DILEWATI** atas keputusan EL 8 Des 2026 00:42 WIB (faucet
 > testnet tidak bisa di-claim; EL memilih langsung mainnet).
 > **Harga resmi mainnet v1: 0,001 HYPE/tahun, flat. Harga v2
