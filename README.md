@@ -4,16 +4,22 @@ ENS-nya Elysium: nama manusiawi `nama.montra` menggantikan alamat wallet
 0x yang panjang. Nama adalah NFT ERC-721, bisa dipindah, dijual, diperpanjang,
 dan menyimpan records (alamat wallet, avatar, X, website, dsb).
 
-> **STATUS 8 Des 2026 ~00:43 WIB: SIAP DEPLOY MAINNET.**
-> Kontrak selesai, test 47/47 lolos, simulasi mainnet bersih (estimasi
-> gas 5.870.779 ≈ 0,003–0,006 HYPE). **Belum live** — deploy dijalankan
-> EL sendiri dari wallet-nya, lihat `MAINNET_DEPLOY_GUIDE.md`.
+> **STATUS 8 Des 2026 ~01:19 WIB: LIVE DI MAINNET.**
+> Deploy dieksekusi EL sendiri dari wallet deployer
+> `0xdE1826d5B9C2b35Cd16e9BCD7ad1606316B97d32` (5 tx sukses, blok
+> 19450866–19450888, total gas 4.512.832, biaya 0,0022576 HYPE).
+> Alamat kontrak terverifikasi on-chain (lihat `deployments/mainnet.json`):
+> Registry `0x76eb239c17ce136284Cfc46BfD532D8aCB23664a`, Resolver
+> `0x10b51653d56d822d98689bCb08f722aA2c92cB61`, Registrar
+> `0x0B677a6cc204335b71106dC21bB10B3705b7a3c7`, ReverseRegistrar
+> `0xf424869571fC6f5C43248DD26df65ECb13A4518A`. Harga, owner node
+> `.montra`, owner Registrar, dan resolver sudah dicek on-chain dan cocok.
 > **Testnet DILEWATI** atas keputusan EL 8 Des 2026 00:42 WIB (faucet
 > testnet tidak bisa di-claim; EL memilih langsung mainnet).
 > **Harga resmi mainnet: 0,001 HYPE/tahun, flat. Penerima fee: wallet
 > deployer** (`withdraw()` di Registrar). **Tanpa audit eksternal**
 > (hanya tes lokal 47/47 — EL sudah diingatkan soal ini sebelum memilih
-> mainnet). **JANGAN broadcast dari sesi ini.**
+> mainnet).
 
 ## Arsitektur (model ENS)
 
