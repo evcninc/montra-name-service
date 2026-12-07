@@ -14,11 +14,23 @@ dan menyimpan records (alamat wallet, avatar, X, website, dsb).
 > `0x0B677a6cc204335b71106dC21bB10B3705b7a3c7`, ReverseRegistrar
 > `0xf424869571fC6f5C43248DD26df65ECb13A4518A`. Harga, owner node
 > `.montra`, owner Registrar, dan resolver sudah dicek on-chain dan cocok.
+>
+> **STATUS v2 8 Des 2026 ~01:27 WIB: REGISTRAR v2 DIBANGUN, BELUM DEPLOY.**
+> EL memutuskan harga bertingkat ala ENS (3 huruf paling mahal $10).
+> `src/MNSRegistrarV2.sol` + test baru 27/27 lolos (total suite 74/74),
+> script `script/DeployRegistrarV2.s.sol` + panduan `V2_DEPLOY_GUIDE.md`
+> siap. Simulasi fork mainnet bersih (deploy + handover 2.701.059 gas
+> ≈ 0,0014 HYPE di 0,5 gwei — muat di saldo deployer 0,00774 HYPE).
+> Alamat v2 prediksi (deployer nonce 5):
+> `0x4B3FE86Eb05a20DB93760bc7041ccadF001F49Bb`.
+> **v1 tetap live sampai handover** — website masih menunjuk v1.
 > **Testnet DILEWATI** atas keputusan EL 8 Des 2026 00:42 WIB (faucet
 > testnet tidak bisa di-claim; EL memilih langsung mainnet).
-> **Harga resmi mainnet: 0,001 HYPE/tahun, flat. Penerima fee: wallet
+> **Harga resmi mainnet v1: 0,001 HYPE/tahun, flat. Harga v2
+> (setelah handover): bertingkat — 3 huruf 0,16 HYPE/tahun, 4 huruf
+> 0,08 HYPE/tahun, 5+ huruf 0,001 HYPE/tahun. Penerima fee: wallet
 > deployer** (`withdraw()` di Registrar). **Tanpa audit eksternal**
-> (hanya tes lokal 47/47 — EL sudah diingatkan soal ini sebelum memilih
+> (hanya tes lokal — EL sudah diingatkan soal ini sebelum memilih
 > mainnet).
 
 ## Arsitektur (model ENS)
@@ -35,7 +47,25 @@ Durasi registrasi: 28 hari – 5 tahun. Grace period setelah expiry: 90 hari
 (nama masih bisa di-renew; lewat itu siapa pun boleh mendaftarkan ulang —
 token NFT lama di-burn saat registrasi ulang).
 
-## Harga (RESMI MAINNET — diputuskan EL 8 Des 2026)
+## Harga
+
+### v2 — BERTINGKAT (RESMI, diputuskan EL 8 Des 2026 01:23 WIB; berlaku setelah handover)
+
+| Panjang label | Harga / tahun | ≈ USD (HYPE ~$62) |
+|---|---|---|
+| 3 huruf | 0,16 HYPE | ~$10 (paling mahal, sesuai permintaan EL) |
+| 4 huruf | 0,08 HYPE | ~$5 |
+| 5+ huruf | 0,001 HYPE | ~$0,06 |
+
+Harga adalah angka HYPE TETAP tanpa oracle — nilai USD-nya ikut
+naik-turun harga HYPE. `rentPrice(label, duration)` memakai panjang
+label: `priceForLength(len) * duration / 365 days`. Tiap tier bisa
+diubah owner via `setTierPrice(length, newPrice)` (3 → price3,
+4 → price4, 5+ → price5plus). `pricePerYear()` tetap ada dan
+mengembalikan harga 5+ huruf (0,001 ether) demi kompatibilitas baca
+website lama; setter flat v1 `setPricePerYear` TIDAK ada di v2.
+
+### v1 — FLAT (harga live saat ini, sebelum handover)
 
 - `pricePerYear = 0.001 HYPE` flat per tahun, semua panjang nama.
 - Nilai ini dulunya placeholder testnet; EL memutuskan mempertahankannya
@@ -44,13 +74,39 @@ token NFT lama di-burn saat registrasi ulang).
 - Fee registrasi masuk kontrak Registrar; hanya owner yang bisa menarik
   via `withdraw()` ke wallet-nya (penerima fee = deployer, default).
 
+## Migrasi v1 → v2 (rencana — belum dieksekusi)
+
+- **Kenapa butuh kontrak baru:** v1 tidak bisa diubah jadi bertingkat
+  (harga satu angka flat); v1 juga TIDAK punya fungsi memindah node
+  `.montra` ke kontrak lain.
+- **Kenapa migrasi bisa:** deployer masih pemilik ROOT node (0x0) di
+  Registry (terverifikasi on-chain) — jadi deployer bisa mengalihkan
+  `.montra` ke v2 lewat `registry.setSubnodeOwner(0,
+  keccak256("montra"), v2Registrar)`. Script
+  `script/DeployRegistrarV2.s.sol` melakukan deploy v2 + handover ini
+  dalam satu broadcast, dengan fail-closed check: deployer harus pemilik
+  root, dan v1 harus pemilik `.montra` saat ini.
+- **0 nama terdaftar** di bawah v1 (terverifikasi via `available()` —
+  semua nama tes tersedia), jadi TIDAK ada record/nama yang perlu
+  dipindah. Registry + Resolver dipakai ulang apa adanya;
+  ReverseRegistrar tidak tersentuh (menunjuk Registry).
+- **Setelah handover:** website di-repoint dari Registrar v1 ke v2
+  (Registrar v2 prediksi `0x4B3FE86Eb05a20DB93760bc7041ccadF001F49Bb`,
+  deployer nonce 5); v1 tetap on-chain tapi tidak lagi memegang
+  `.montra` dan tidak menerima pendaftaran baru. Panduan deploy:
+  `V2_DEPLOY_GUIDE.md`.
+
 ## Test
 
 ```bash
 forge test
 ```
 
-**Hasil 8 Des 2026: 47/47 lolos, 0 gagal.** Mencakup: registry (owner/resolver/
+**Hasil 8 Des 2026: 74/74 lolos, 0 gagal** — v1 47/47 (lihat di bawah)
++ v2 27/27 (`test/MNSV2.t.sol`): rentPrice tiap tier (1 + 2 tahun),
+register harga tepat tiap tier, underpay revert tiap tier, overpay
+refund, renew tiered, duplicate, label invalid, transfer NFT + reclaim,
+withdraw, setter tier hanya owner, `pricePerYear()` = tier 5+.
 TTL/subnode, akses ditolak non-owner), resolver (addr/text/multichain/
 contenthash, akses ditolak), registrar (label valid/invalid, duplicate,
 underpay, refund overpay, rent math, renew sebelum/sesudah expiry, grace
@@ -133,13 +189,17 @@ Catat tx hash tiap langkah di sini setelah dijalankan.
 
 ## File
 
-- `src/` — 4 kontrak (di atas)
-- `test/MNS.t.sol` — 47 test Foundry
+- `src/` — 5 kontrak (4 v1 + `MNSRegistrarV2.sol`)
+- `test/MNS.t.sol` — 47 test Foundry (v1)
+- `test/MNSV2.t.sol` — 27 test Foundry (v2, harga bertingkat)
 - `script/Deploy.s.sol` — deploy testnet (chain-lock 99801, dilewati)
-- `script/DeployMainnet.s.sol` — deploy mainnet (chain-lock 99901)
-- `MAINNET_DEPLOY_GUIDE.md` — panduan deploy untuk EL (Foundry + Plan B Remix)
+- `script/DeployMainnet.s.sol` — deploy mainnet v1 (chain-lock 99901)
+- `script/DeployRegistrarV2.s.sol` — deploy Registrar v2 + handover `.montra` (chain-lock 99901)
+- `MAINNET_DEPLOY_GUIDE.md` — panduan deploy v1 untuk EL (Foundry + Plan B Remix)
+- `V2_DEPLOY_GUIDE.md` — panduan deploy v2 + handover untuk EL
 - `deployments/testnet.json` — artefak DRY-RUN testnet (alamat ekspektasi, bukan live)
-- `deployments/mainnet.json` — ditulis otomatis saat EL broadcast mainnet
+- `deployments/mainnet.json` — alamat live v1 (ditulis saat EL broadcast mainnet)
+- `deployments/mainnet-v2.json` — ditulis otomatis saat EL broadcast v2
 - `foundry.toml` — solc 0.8.26, optimizer 800 runs, evm cancun
 - `lib/` — forge-std + OpenZeppelin 5.7.0 (disalin dari proyek elys10)
 
@@ -157,6 +217,11 @@ Catat tx hash tiap langkah di sini setelah dijalankan.
    setelah diingatkan soal audit. Kontrak hanya dites lokal (47/47) —
    JANGAN pernah klaim sudah diaudit.
 6. **TLD final**: `.montra` (diputuskan EL 8 Des 00:27 WIB — bukan `.mns`).
+7. **Harga bertingkat v2 (diputuskan EL 8 Des 2026 01:23 WIB):** 3 huruf
+   0,16 HYPE/tahun (paling mahal ~$10), 4 huruf 0,08 HYPE/tahun,
+   5+ huruf 0,001 HYPE/tahun. Angka HYPE tetap, tanpa oracle.
+   Berlaku setelah handover `.montra` ke Registrar v2; v1 tetap flat
+   0,001 HYPE/tahun sampai saat itu.
 
 ## Masih TERBUKA (bukan blocker deploy)
 
